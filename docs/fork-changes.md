@@ -83,8 +83,9 @@ differences. For specifics, see git history.
 
 The fork point is upstream
 [`e83585c`](https://github.com/overdrivenpotato/rust-psp/commit/e83585c3e78b7d6209b8b5790c837d13ef71355a)
-(2025-08-22). A history-only merge commit records it as an ancestor of this
-repo, so git can see the shared history:
+(2025-08-22). A history-only merge commit, `b0d69e3`, records it as an ancestor
+of this repo, so git can see the shared history. Never squash or rebase that
+commit away: doing so drops its upstream parent and loses the fork point.
 
 ```bash
 git remote add upstream https://github.com/overdrivenpotato/rust-psp.git
@@ -101,7 +102,7 @@ After reviewing newer commits, update this line and the table below.
 | `34f233c` | `sceGumPushMatrix` stores into the wrong slot | Ported in 1.1.1, with regression tests |
 | `13d5bf3` | `i5` bridge for `sceKernelStartModule` | Already fixed independently |
 | `6098b80` | Create the gum VFPU context on first use | Already fixed independently (`get_context`) |
-| `95583f1` | `ptr::sub` misuse in `sceGuCheckList` | Already fixed independently (`offset_from`) |
+| `95583f1` | `ptr::sub` misuse in `sceGuCheckList` | Ported in 1.1.1 (an earlier fix here returned words, not bytes) |
 | `b804e0e` | `catch_unwind` intrinsic returns `bool` | Pending: needed at the next nightly bump |
 | `998cd52` | `PanicPayload` moved to `alloc::panicking` | Pending: needed at the next nightly bump |
 | `5c80019` | `truncf32`/`sqrtf32` intrinsics removed | Pending: needed at the next nightly bump |
