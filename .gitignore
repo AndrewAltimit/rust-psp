@@ -34,8 +34,7 @@ psp_output_file.log
 .crush/
 
 # CI review artifacts
-codex-review.md
-gemini-review.md
+claude-review.md
 
 # Docker overrides
 docker-compose.override.yml

@@ -2,9 +2,9 @@
 # Copy this to .agents.yaml and customize for your needs
 
 # List of enabled agents (claude is always enabled by default)
+# gemini and codex are disabled by policy in github-agents
 enabled_agents:
   - claude      # Anthropic's Claude Code (host-only)
-  - gemini      # Google's Gemini CLI (host-only)
   - opencode    # SST's OpenCode (containerized)
   - crush       # Charm Bracelet's Crush AI (containerized)
 
@@ -18,7 +18,6 @@ agent_priorities:
 
   # For reviewing PRs
   pr_reviews:
-    - gemini
     - claude
 
   # For implementing code fixes
@@ -103,8 +102,6 @@ rate_limits:
   # Agent-specific overrides
   # claude:
   #   requests_per_minute: 20
-  # gemini:
-  #   requests_per_minute: 5
 
 # Advanced settings (optional)
 advanced:

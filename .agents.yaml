@@ -8,11 +8,11 @@
 
 # List of enabled agents
 # NOTE: Some agents are only available in specific environments:
-# - Host-only agents: claude (needs subscription auth), gemini (needs Docker access)
+# - Host-only agents: claude (needs subscription auth)
+# - gemini and codex are disabled by policy in github-agents
 # - Container-only agents: opencode, crush (installed in openrouter-agents container)
 enabled_agents:
   - claude      # Anthropic's Claude Code (host-only, primary agent)
-  - gemini      # Google's Gemini CLI (host-only, for reviews)
   # Containerized agents (automatically run in Docker when invoked)
   - opencode    # Open-source alternative (runs in container)
   - crush       # Charm Bracelet's multi-provider tool (runs in container)
@@ -25,8 +25,7 @@ agent_priorities:
 
   # For reviewing PRs
   pr_reviews:
-    - gemini      # Excellent for code review
-    - claude      # Fallback option
+    - claude      # Claude Opus 5.5 (CLAUDE_MODEL in pr-validation.yml)
 
   # For implementing code fixes
   code_fixes:
@@ -76,19 +75,9 @@ rate_limits:
   # Agent-specific overrides
   claude:
     requests_per_minute: 20  # Claude can handle more
-  gemini:
-    requests_per_minute: 5   # More conservative for Gemini
 
 # Model configuration overrides
 model_overrides:
-  # Gemini models
-  # Using explicit model specification with API key authentication
-  # Model names verified from gemini-config.json
-  gemini:
-    pro_model: gemini-3-pro-preview  # Latest preview model (NOT 3.0!)
-    flash_model: gemini-3-flash-preview  # Fast fallback model (Gemini 3 Flash)
-    default_model: gemini-3-flash-preview  # Primary model for PR reviews (faster, lower rate limits)
-
   # OpenRouter agents configuration
   opencode:
     model: qwen/qwen-2.5-coder-32b-instruct
@@ -113,7 +102,7 @@ openrouter:
 # PR Review configuration
 pr_review:
   # Default agent for reviews (from enabled_agents)
-  default_agent: gemini
+  default_agent: claude
 
   # Review constraints
   max_words: 500
@@ -177,8 +166,5 @@ advanced:
   # Non-interactive mode settings
   non_interactive_flags:
     claude: ["--print", "--dangerously-skip-permissions"]
-    # For gemini: Use -p for prompt and -m for model selection (both work reliably with API keys)
-    # Note: Only -p is passed by default; model selection uses .env configuration (GEMINI_PRIMARY_MODEL)
-    gemini: ["-p"]
     opencode: ["--non-interactive"]
     crush: ["--non-interactive", "--no-update"]

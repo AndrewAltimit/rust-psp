@@ -51,9 +51,9 @@ Recent nightlies do **not** build the `psp` crate as of this writing. Run
 to produce an `EBOOT.PBP`. **All five binaries must be on your `PATH`.**
 
 ```bash
-# a) Build from this repo with cargo (any host OS; pin with --tag v1.0.0 or --rev <sha>)
+# a) Build from this repo with cargo (any host OS; pin with --tag v1.1.0 or --rev <sha>)
 cargo install --git https://github.com/AndrewAltimit/rust-psp cargo-psp --locked
-# b) Prebuilt binaries (currently linux-aarch64 only):
+# b) Prebuilt binaries for Linux, macOS, and Windows (extract into a PATH directory):
 #    https://github.com/AndrewAltimit/rust-psp/releases
 # c) From a clone, then add rust-psp/cargo-psp/target/release to PATH
 git clone https://github.com/AndrewAltimit/rust-psp
@@ -74,7 +74,7 @@ edition = "2024"
 
 [dependencies]
 psp = { git = "https://github.com/AndrewAltimit/rust-psp" }
-# Pin with  tag = "v1.0.0"  or  rev = "<sha>".
+# Pin with  tag = "v1.1.0"  or  rev = "<sha>".
 # Features: "kernel", "std", "embedded-graphics", "stub-only" (see docs/api-overview.md)
 ```
 
@@ -130,14 +130,26 @@ Full index: [docs/README.md](docs/README.md).
 - [Running & troubleshooting](docs/troubleshooting.md): PPSSPP, `Psp.toml`, psplink/gdb, common errors
 - [PRX section structure](docs/prx.md): ELF/PRX section layout
 - [Changes from upstream](docs/fork-changes.md): what this fork changed and why
+- [Changelog](CHANGELOG.md): what changed in each release
 - [Maintainer & CI infrastructure](docs/maintainers.md): workspaces, local CI, releases, Docker images
 
 ## Projects using rust-psp
 
-**[OASIS_OS](https://github.com/AndrewAltimit/oasis-os)**: an embeddable OS
-framework (skinnable shell, scene-graph UI, VFS, plugins) for desktop, Unreal
-Engine 5, and PSP. Its PSP backend uses `std` + `kernel` and exercises most of
-the SDK, from input, fonts, and audio to the Media Engine and H.264 video.
+- **[OASIS_OS](https://github.com/AndrewAltimit/oasis-os)**: an embeddable OS
+  framework (skinnable shell, scene-graph UI, VFS, plugins) for desktop, Unreal
+  Engine 5, and PSP. Its PSP backend uses `std` + `kernel` and exercises most of
+  the SDK, from input, fonts, and audio to the Media Engine and H.264 video.
+- **[Panda Push Haven](https://qdmware.itch.io/panda-push-haven)** by qdmware: a
+  calm Sokoban game with 200 puzzles. The
+  [devlog](https://qdmware.itch.io/panda-push-haven/devlog/1638223/pandasokoban-10-building-a-rust-game-for-the-psp)
+  covers building it in Rust for the PSP.
+- **[Sky Hopper PSP](https://github.com/Danyele360/sky-hopper-psp)** by
+  Danyele360: an open-source endless platformer with upgrades and missions.
+- **[RustCraft PSP](https://github.com/lifeqsoll/rustcraft-psp)** by lifeqsoll
+  (early work in progress): a voxel engine modeled on Minecraft 1.5.2.
+- **[Need for Speed: Most Wanted PSP port](https://www.reddit.com/r/PSP/comments/1y5g1gf/most_wanted_psp_port_wip/)**
+  (work in progress): an unofficial fan port in pure Rust, based on a Rust
+  decompilation of the PC game.
 
 ## Repository layout
 

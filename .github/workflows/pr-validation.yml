@@ -36,7 +36,7 @@ jobs:
     name: Rust PSP CI
     needs: fork-guard
     runs-on: self-hosted
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - name: Pre-checkout cleanup
         run: |
@@ -87,10 +87,10 @@ jobs:
       - name: Build cargo-psp (release)
         run: docker compose --profile ci run --rm rust-ci cargo build --manifest-path cargo-psp/Cargo.toml --release
 
-      - name: Build with kernel feature
+      - name: Build all examples
         run: |
-          docker compose --profile ci run --rm -w /app/examples/kernel-mode rust-ci \
-            bash -c 'export PATH="/app/cargo-psp/target/release:$PATH" && cargo +nightly psp'
+          docker compose --profile ci run --rm rust-ci \
+            bash -c 'export PATH="/app/cargo-psp/target/release:$PATH" && bash ci/build-examples.sh'
 
       - name: Build CI test EBOOT
         run: |
@@ -118,9 +118,20 @@ jobs:
             fi
           done
 
-  # ── Gemini AI Code Review ──────────────────────────────────────
-  gemini-review:
-    name: Gemini AI Code Review
+  # ── Host tools on every released platform ──────────────────────
+  host-tools:
+    name: Host Tools
+    needs: fork-guard
+    permissions:
+      contents: read
+    uses: ./.github/workflows/build-tools.yml
+
+  # ── Claude AI Code Review ──────────────────────────────────────
+  # github-agents (template-repo tools/rust/github-agents-cli, installed on
+  # the runner) reviews the diff with Claude Code and posts the review.
+  # Gemini and Codex are disabled by policy in the CLI itself.
+  claude-review:
+    name: Claude AI Code Review
     needs: fork-guard
     if: >-
       github.event_name == 'pull_request' &&
@@ -148,159 +159,60 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
           ref: ${{ github.head_ref }}
 
-      - name: Log commit info
-        id: check-agent
-        run: |
-          LAST_AUTHOR=$(git log -1 --format='%an')
-          echo "Last commit author: $LAST_AUTHOR"
-          IS_AGENT="false"
-          if [[ "$LAST_AUTHOR" == "AI Review Agent" ]] || \
-             [[ "$LAST_AUTHOR" == "AI Pipeline Agent" ]] || \
-             [[ "$LAST_AUTHOR" == "AI Agent Bot" ]]; then
-            IS_AGENT="true"
-          fi
-          echo "is_agent_commit=$IS_AGENT" >> $GITHUB_OUTPUT
-
-      - name: Run Gemini review
+      - name: Run Claude review
         id: review
         env:
-          GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
+          CLAUDE_MODEL: claude-opus-5-5
         run: |
           if ! command -v github-agents &>/dev/null; then
-            echo "::warning::github-agents not found on PATH - skipping Gemini review"
+            echo "::warning::github-agents not found on PATH - skipping Claude review"
             echo "status=skipped" >> $GITHUB_OUTPUT
             exit 0
           fi
 
           set +e
-          OUTPUT=$(github-agents pr-review "$PR_NUMBER" --editor 2>&1)
+          OUTPUT=$(github-agents pr-review "$PR_NUMBER" --agent claude --editor 2>&1)
           EXIT_CODE=$?
           set -e
 
           echo "$OUTPUT"
-          echo "$OUTPUT" > gemini-review.md
+          echo "$OUTPUT" > claude-review.md
 
-          if [ $EXIT_CODE -ne 0 ]; then
-            if echo "$OUTPUT" | grep -qiE '429|rate.?limit|quota|resource.?exhausted'; then
-              echo "::warning::Gemini API rate limit hit - skipping review"
-              echo "status=rate_limited" >> $GITHUB_OUTPUT
-              exit 0
-            elif echo "$OUTPUT" | grep -qiE '503|502|service.?unavailable|ECONNREFUSED|ETIMEDOUT'; then
-              echo "::warning::Gemini API unavailable - skipping review"
+          # Exit codes (github-agents README): 5 agent not available,
+          # 6 agent execution failed (incl. transient outages), 7 timed out.
+          # Reviews are advisory, so these warn instead of failing the PR.
+          case $EXIT_CODE in
+            0) echo "status=success" >> $GITHUB_OUTPUT ;;
+            5|6|7)
+              echo "::warning::Claude review unavailable (github-agents exit $EXIT_CODE) - skipping"
               echo "status=unavailable" >> $GITHUB_OUTPUT
-              exit 0
-            elif echo "$OUTPUT" | grep -qiE 'panicked at|thread.*panic'; then
-              echo "::warning::Gemini review tool crashed - skipping review"
-              echo "status=tool_crash" >> $GITHUB_OUTPUT
-              exit 0
-            else
-              echo "status=failure" >> $GITHUB_OUTPUT
-              exit $EXIT_CODE
-            fi
-          fi
-
-          echo "status=success" >> $GITHUB_OUTPUT
+              ;;
+            *)
+              if echo "$OUTPUT" | grep -qiE 'panicked at|thread.*panic'; then
+                echo "::warning::Claude review tool crashed - skipping review"
+                echo "status=tool_crash" >> $GITHUB_OUTPUT
+              else
+                echo "status=failure" >> $GITHUB_OUTPUT
+                exit $EXIT_CODE
+              fi
+              ;;
+          esac
 
       - name: Upload review artifact
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: gemini-review-${{ github.run_id }}-${{ github.run_attempt }}
-          path: gemini-review.md
+          name: claude-review-${{ github.run_id }}-${{ github.run_attempt }}
+          path: claude-review.md
           retention-days: 7
           if-no-files-found: ignore
 
-  # ── Codex AI Code Review (DISABLED) ────────────────────────────
-  # DISABLED: OpenAI Codex has been removed from this pipeline due to
-  # OpenAI's partnerships with governments that enable mass surveillance
-  # and autonomous weapons decision-making. These partnerships pose
-  # unacceptable security and ethical risks. See README.md for details.
-  # The job skeleton is retained so dependent jobs don't break.
-  codex-review:
-    name: Codex AI Code Review (disabled)
-    needs: [fork-guard, gemini-review]
-    if: false  # Permanently disabled -- do not re-enable
-    runs-on: self-hosted
-    timeout-minutes: 15
-    continue-on-error: true
-    outputs:
-      status: ${{ steps.review.outputs.status }}
-    steps:
-      - name: Pre-checkout cleanup
-        run: |
-          for item in outputs target/psp-std-sysroot psp_output_file.log .git/index.lock; do
-            if [ -d "$item" ] || [ -f "$item" ]; then
-              docker run --rm -v "$(pwd):/workspace" busybox:1.38.0 sh -c \
-                "rm -rf /workspace/$item" 2>/dev/null || \
-                sudo rm -rf "$item" 2>/dev/null || true
-            fi
-          done
-
-      - name: Checkout
-        uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-          clean: true
-          token: ${{ secrets.GITHUB_TOKEN }}
-          ref: ${{ github.head_ref }}
-
-      - name: Run Codex review
-        id: review
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-        run: |
-          if ! command -v github-agents &>/dev/null; then
-            echo "::warning::github-agents not found on PATH - skipping Codex review"
-            echo "status=skipped" >> $GITHUB_OUTPUT
-            exit 0
-          fi
-
-          set +e
-          OUTPUT=$(github-agents pr-review "$PR_NUMBER" --agent codex 2>&1)
-          EXIT_CODE=$?
-          set -e
-
-          echo "$OUTPUT"
-          echo "$OUTPUT" > codex-review.md
-
-          if [ $EXIT_CODE -ne 0 ]; then
-            if echo "$OUTPUT" | grep -qiE '429|rate.?limit|quota|resource.?exhausted'; then
-              echo "::warning::Codex API rate limit hit"
-              echo "status=rate_limited" >> $GITHUB_OUTPUT
-              exit 0
-            elif echo "$OUTPUT" | grep -qiE '503|502|service.?unavailable|ECONNREFUSED|ETIMEDOUT'; then
-              echo "::warning::Codex API unavailable"
-              echo "status=unavailable" >> $GITHUB_OUTPUT
-              exit 0
-            elif echo "$OUTPUT" | grep -qiE 'panicked at|thread.*panic'; then
-              echo "::warning::Codex review tool crashed - skipping review"
-              echo "status=tool_crash" >> $GITHUB_OUTPUT
-              exit 0
-            else
-              echo "status=failure" >> $GITHUB_OUTPUT
-              exit $EXIT_CODE
-            fi
-          fi
-
-          echo "status=success" >> $GITHUB_OUTPUT
-
-      - name: Upload review artifact
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: codex-review-${{ github.run_id }}-${{ github.run_attempt }}
-          path: codex-review.md
-          retention-days: 7
-          if-no-files-found: ignore
-
-  # ── Agent Review Response (responds to Gemini feedback) ──
+  # ── Agent Review Response (responds to Claude feedback) ──
   agent-review-response:
     name: Agent Review Response
-    needs: [ci, gemini-review, codex-review]
+    needs: [ci, claude-review]
     if: |
       always() &&
       !cancelled() &&
@@ -368,7 +280,8 @@ jobs:
         id: agent-fix
         if: steps.iteration.outputs.should_skip != 'true'
         env:
-          GEMINI_REVIEW_PATH: gemini-review.md
+          # automation-cli reads the review from this path
+          CLAUDE_QUALITY_REVIEW_PATH: claude-review.md
           BRANCH_NAME: ${{ github.head_ref }}
           ITERATION_COUNT: ${{ steps.iteration.outputs.iteration_count }}
         run: |
@@ -388,7 +301,7 @@ jobs:
   # ── Agent Failure Handler ──────────────────────────────────────
   agent-failure-handler:
     name: Agent Failure Handler
-    needs: [ci, gemini-review, codex-review, agent-review-response]
+    needs: [ci, claude-review, agent-review-response]
     if: |
       failure() &&
       github.event_name == 'pull_request' &&
@@ -467,7 +380,7 @@ jobs:
   # ── PR Status Summary ──────────────────────────────────────────
   pr-status:
     name: PR Status Summary
-    needs: [ci, gemini-review, codex-review, agent-review-response, agent-failure-handler]
+    needs: [ci, host-tools, claude-review, agent-review-response, agent-failure-handler]
     if: always()
     runs-on: self-hosted
     steps:
@@ -478,13 +391,13 @@ jobs:
           echo "| Check | Status |" >> $GITHUB_STEP_SUMMARY
           echo "|-------|--------|" >> $GITHUB_STEP_SUMMARY
           echo "| CI | ${{ needs.ci.result }} |" >> $GITHUB_STEP_SUMMARY
-          echo "| Gemini Review | ${{ needs.gemini-review.result }} |" >> $GITHUB_STEP_SUMMARY
-          echo "| Codex Review | disabled (security policy) |" >> $GITHUB_STEP_SUMMARY
+          echo "| Host Tools | ${{ needs.host-tools.result }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| Claude Review | ${{ needs.claude-review.result }} |" >> $GITHUB_STEP_SUMMARY
           echo "| Review Response | ${{ needs.agent-review-response.result }} |" >> $GITHUB_STEP_SUMMARY
           echo "| Failure Handler | ${{ needs.agent-failure-handler.result }} |" >> $GITHUB_STEP_SUMMARY
 
           # CI failure is blocking; reviews are advisory
-          if [[ "${{ needs.ci.result }}" == "failure" ]]; then
+          if [[ "${{ needs.ci.result }}" == "failure" || "${{ needs.host-tools.result }}" == "failure" ]]; then
             echo "" >> $GITHUB_STEP_SUMMARY
             echo "CI failed - please review the logs" >> $GITHUB_STEP_SUMMARY
             exit 1

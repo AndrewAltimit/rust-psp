@@ -48,6 +48,7 @@
         <li><a href="#kernel">Kernel</a></li>
         <li><a href="#std">std</a></li>
         <li><a href="#toolchain">Toolchain</a></li>
+        <li><a href="#projects">Projects</a></li>
       </ul>
     </nav>
 
@@ -222,14 +223,11 @@ components = ["rust-src"]</code></pre>
 
           <div class="tab-panel" role="tabpanel" id="panel-bin" aria-labelledby="tab-bin" tabindex="0" hidden>
             <div class="code" data-lang="bash">
-              <div class="code-head"><span>Linux</span></div>
-<pre><code class="lang-bash"># Download the *-linux-* assets from the latest release, then:
-chmod +x cargo-psp-linux-* prxgen-linux-* pack-pbp-linux-* mksfo-linux-* prxmin-linux-*
-for t in cargo-psp prxgen pack-pbp mksfo prxmin; do
-  cp "$t"-linux-* ~/.cargo/bin/"$t"
-done</code></pre>
+              <div class="code-head"><span>Linux / macOS</span></div>
+<pre><code class="lang-bash"># Download the archive for your platform from the latest release, then:
+tar -xzf rust-psp-tools-linux-x86_64.tar.gz -C ~/.cargo/bin</code></pre>
             </div>
-            <p class="note">Linux binaries are attached to each <a href="https://github.com/AndrewAltimit/rust-psp/releases">GitHub release</a>. On other platforms, use <code>cargo install</code>.</p>
+            <p class="note">Each <a href="https://github.com/AndrewAltimit/rust-psp/releases">GitHub release</a> has archives for Linux and macOS (x86_64 and aarch64) and Windows (x86_64). On Windows, extract the <code>.zip</code> into <code>%USERPROFILE%\.cargo\bin</code>.</p>
           </div>
 
           <div class="tab-panel" role="tabpanel" id="panel-src" aria-labelledby="tab-src" tabindex="0" hidden>
@@ -613,6 +611,26 @@ disc_id = "ABCD-12345"
 disc_version = "1.00"</code></pre>
       </div>
     </div>
+  </div>
+</section>
+
+<!-- ================= Projects ================= -->
+<section class="section" id="projects" aria-labelledby="projects-title">
+  <div class="container">
+    <header class="section-head">
+      <p class="eyebrow">Projects</p>
+      <h2 id="projects-title">Built with rust-psp</h2>
+      <p class="section-lede">Games and software that use this SDK.</p>
+    </header>
+
+    <ul class="example-grid">
+      <li class="example"><a href="https://github.com/AndrewAltimit/oasis-os"><h3>OASIS_OS</h3><p>An embeddable OS framework with a skinnable shell, scene-graph UI and plugins. Its PSP backend exercises most of the SDK.</p><span class="ex-meta">std · kernel · open source</span></a></li>
+      <li class="example"><a href="https://qdmware.itch.io/panda-push-haven"><h3>Panda Push Haven</h3><p>A calm Sokoban game with 200 puzzles, by qdmware.</p><span class="ex-meta">game · itch.io</span></a></li>
+      <li class="example"><a href="https://github.com/Danyele360/sky-hopper-psp"><h3>Sky Hopper PSP</h3><p>An endless platformer with upgrades and missions, by Danyele360.</p><span class="ex-meta">game · open source</span></a></li>
+      <li class="example"><a href="https://github.com/lifeqsoll/rustcraft-psp"><h3>RustCraft PSP</h3><p>A voxel engine modeled on Minecraft 1.5.2, by lifeqsoll.</p><span class="ex-meta">early WIP · open source</span></a></li>
+      <li class="example"><a href="https://www.reddit.com/r/PSP/comments/1y5g1gf/most_wanted_psp_port_wip/"><h3>NFS: Most Wanted port</h3><p>An unofficial fan port of Need for Speed: Most Wanted in pure Rust.</p><span class="ex-meta">WIP · Reddit</span></a></li>
+    </ul>
+    <p class="note">Independent projects are not affiliated with rust-psp.</p>
   </div>
 </section>
 
