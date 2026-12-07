@@ -193,11 +193,19 @@ jobs:
           VERSION="${{ steps.version.outputs.version }}"
           NIGHTLY="nightly-$(sed -n 's/^ARG NIGHTLY_DATE=//p' docker/rust-ci.Dockerfile)"
 
-          # This version's CHANGELOG.md section, without its heading
+          # This version's CHANGELOG.md section, without its heading. Manual
+          # (non-tag) releases are named vYYYY.MM.DD-<sha>, which has no
+          # section, so they fall back to the newest one.
           awk -v want="## [${VERSION#v}]" '
             /^## \[/ { on = (index($0, want) == 1); next }
             on
           ' CHANGELOG.md > release_notes.md
+          if ! grep -q '[^[:space:]]' release_notes.md; then
+            echo "No CHANGELOG.md section for $VERSION; using the newest section"
+            printf '_Snapshot build of %s. Changes in the latest released version:_\n\n' \
+              "${{ github.sha }}" > release_notes.md
+            awk '/^## \[/ { n++; next } n == 1' CHANGELOG.md >> release_notes.md
+          fi
 
           cat << EOF >> release_notes.md
 
