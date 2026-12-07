@@ -54,7 +54,7 @@ and tests run inside the `rust-ci` container.
 | Workflow | Trigger | Jobs |
 |----------|---------|------|
 | `main-ci.yml` | push to `main`, `v*` tags, manual (`create_release` input) | `ci` (all stages below), `build-release-binaries` + `create-release` (tags or manual), `deploy-pages` (publishes `site/` to GitHub Pages on `main`), `notify` summary |
-| `pr-validation.yml` | pull requests to `main`, manual | `fork-guard`, `ci`, `host-tools`, `gemini-review`, `codex-review` (permanently disabled, `if: false`), `agent-review-response`, `agent-failure-handler`, `pr-status` |
+| `pr-validation.yml` | pull requests to `main`, manual | `fork-guard`, `ci`, `host-tools`, `claude-review`, `agent-review-response`, `agent-failure-handler`, `pr-status` |
 | `build-tools.yml` | called by the two workflows above | builds and packages the host tools for each released platform |
 
 CI stages, in order:
@@ -71,7 +71,9 @@ CI stages, in order:
 ### PR agent pipeline
 
 - `fork-guard` blocks fork PRs from reaching the self-hosted runner.
-- `gemini-review` posts an AI review (`github-agents pr-review`).
+- `claude-review` posts an AI review with Claude Opus 5.5
+  (`github-agents pr-review --agent claude`, model set by `CLAUDE_MODEL`).
+  Reviews are advisory: if Claude is unavailable, the job warns and passes.
 - `agent-review-response` applies fixes from review feedback, and
   `agent-failure-handler` fixes CI failures (both use `automation-cli`).
   Each is capped at 5 iterations per agent type. Iterations are tracked with
@@ -82,7 +84,7 @@ CI stages, in order:
 > unrestricted use of its models within their own definition of legality.
 > Anthropic maintains explicit prohibitions on mass surveillance and
 > autonomous weapons. This project defaults to the stricter policy. The
-> `codex-review` job is hard-disabled with `if: false`, and the `mcp-codex`
+> `github-agents` CLI refuses the `codex` (and `gemini`) agents, and the `mcp-codex`
 > compose service sits in a separate `disabled-codex` profile with
 > `CODEX_ENABLED=false`.
 
@@ -102,7 +104,6 @@ degrade gracefully when they are missing.
 |--------|---------|---------|
 | `GITHUB_TOKEN` | all workflows | standard token |
 | `AGENT_TOKEN` | `pr-validation.yml` | PAT for agent commits |
-| `GOOGLE_API_KEY` / `GEMINI_API_KEY` | `pr-validation.yml` | Gemini reviews |
 
 ## Releases
 
