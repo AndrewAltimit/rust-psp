@@ -36,7 +36,7 @@ jobs:
     name: Rust PSP CI
     needs: fork-guard
     runs-on: self-hosted
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - name: Pre-checkout cleanup
         run: |
@@ -87,10 +87,10 @@ jobs:
       - name: Build cargo-psp (release)
         run: docker compose --profile ci run --rm rust-ci cargo build --manifest-path cargo-psp/Cargo.toml --release
 
-      - name: Build with kernel feature
+      - name: Build all examples
         run: |
-          docker compose --profile ci run --rm -w /app/examples/kernel-mode rust-ci \
-            bash -c 'export PATH="/app/cargo-psp/target/release:$PATH" && cargo +nightly psp'
+          docker compose --profile ci run --rm rust-ci \
+            bash -c 'export PATH="/app/cargo-psp/target/release:$PATH" && bash ci/build-examples.sh'
 
       - name: Build CI test EBOOT
         run: |
@@ -117,6 +117,14 @@ jobs:
                 chown -Rh "$(id -u):$(id -g)" /workspace 2>/dev/null || true
             fi
           done
+
+  # ── Host tools on every released platform ──────────────────────
+  host-tools:
+    name: Host Tools
+    needs: fork-guard
+    permissions:
+      contents: read
+    uses: ./.github/workflows/build-tools.yml
 
   # ── Gemini AI Code Review ──────────────────────────────────────
   gemini-review:
@@ -467,7 +475,7 @@ jobs:
   # ── PR Status Summary ──────────────────────────────────────────
   pr-status:
     name: PR Status Summary
-    needs: [ci, gemini-review, codex-review, agent-review-response, agent-failure-handler]
+    needs: [ci, host-tools, gemini-review, codex-review, agent-review-response, agent-failure-handler]
     if: always()
     runs-on: self-hosted
     steps:
@@ -478,13 +486,14 @@ jobs:
           echo "| Check | Status |" >> $GITHUB_STEP_SUMMARY
           echo "|-------|--------|" >> $GITHUB_STEP_SUMMARY
           echo "| CI | ${{ needs.ci.result }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| Host Tools | ${{ needs.host-tools.result }} |" >> $GITHUB_STEP_SUMMARY
           echo "| Gemini Review | ${{ needs.gemini-review.result }} |" >> $GITHUB_STEP_SUMMARY
           echo "| Codex Review | disabled (security policy) |" >> $GITHUB_STEP_SUMMARY
           echo "| Review Response | ${{ needs.agent-review-response.result }} |" >> $GITHUB_STEP_SUMMARY
           echo "| Failure Handler | ${{ needs.agent-failure-handler.result }} |" >> $GITHUB_STEP_SUMMARY
 
           # CI failure is blocking; reviews are advisory
-          if [[ "${{ needs.ci.result }}" == "failure" ]]; then
+          if [[ "${{ needs.ci.result }}" == "failure" || "${{ needs.host-tools.result }}" == "failure" ]]; then
             echo "" >> $GITHUB_STEP_SUMMARY
             echo "CI failed - please review the logs" >> $GITHUB_STEP_SUMMARY
             exit 1

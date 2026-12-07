@@ -27,10 +27,10 @@ docker compose --profile ci run --rm rust-ci cargo +nightly fmt --all -- --check
 docker compose --profile ci run --rm rust-ci cargo clippy --manifest-path cargo-psp/Cargo.toml --all-targets -- -D warnings
 docker compose --profile ci run --rm rust-ci cargo test --manifest-path cargo-psp/Cargo.toml
 
-# Build host tools, the kernel-mode example, and the PSP test EBOOT
+# Build host tools, all examples, and the PSP test EBOOT
 docker compose --profile ci run --rm rust-ci cargo build --manifest-path cargo-psp/Cargo.toml --release
-docker compose --profile ci run --rm -w /app/examples/kernel-mode rust-ci \
-  bash -c 'export PATH="/app/cargo-psp/target/release:$PATH" && cargo +nightly psp'
+docker compose --profile ci run --rm rust-ci \
+  bash -c 'export PATH="/app/cargo-psp/target/release:$PATH" && bash ci/build-examples.sh'
 docker compose --profile ci run --rm -w /app/ci/tests rust-ci \
   bash -c 'export PATH="/app/cargo-psp/target/release:$PATH" && cargo +nightly psp'
 
@@ -46,26 +46,27 @@ bash ci/psp-test.sh
 
 ## GitHub Actions
 
-All jobs except `fork-guard` run on a self-hosted runner shared with
+All jobs except `fork-guard` and the host tool builds (`build-tools.yml`, on
+GitHub-hosted runners) run on a self-hosted runner shared with
 [template-repo](https://github.com/AndrewAltimit/template-repo). Rust builds
 and tests run inside the `rust-ci` container.
 
 | Workflow | Trigger | Jobs |
 |----------|---------|------|
 | `main-ci.yml` | push to `main`, `v*` tags, manual (`create_release` input) | `ci` (all stages below), `build-release-binaries` + `create-release` (tags or manual), `deploy-pages` (publishes `site/` to GitHub Pages on `main`), `notify` summary |
-| `pr-validation.yml` | pull requests to `main`, manual | `fork-guard`, `ci`, `gemini-review`, `codex-review` (permanently disabled, `if: false`), `agent-review-response`, `agent-failure-handler`, `pr-status` |
+| `pr-validation.yml` | pull requests to `main`, manual | `fork-guard`, `ci`, `host-tools`, `gemini-review`, `codex-review` (permanently disabled, `if: false`), `agent-review-response`, `agent-failure-handler`, `pr-status` |
+| `build-tools.yml` | called by the two workflows above | builds and packages the host tools for each released platform |
 
 CI stages, in order:
 
 1. `cargo fmt --check` (stable for cargo-psp, nightly for the PSP workspace)
 2. `cargo clippy -D warnings` (cargo-psp)
 3. `cargo test` (cargo-psp)
-4. Release build of cargo-psp, then `cargo psp` for `examples/kernel-mode` (checks the `kernel` feature) and `ci/tests`
+4. Release build of cargo-psp, then `cargo psp` for every example and `ci/std_verification` (`ci/build-examples.sh`), and for `ci/tests`
 5. `cargo deny check` for both workspaces
 6. The `ci/tests` EBOOT run in PPSSPPHeadless
 
-`ci/std_verification` (a `std` feature test harness) is a workspace member,
-but no CI stage builds it.
+`ci/std_verification` (a `std` feature test harness) is built but not run.
 
 ### PR agent pipeline
 
@@ -105,15 +106,22 @@ degrade gracefully when they are missing.
 
 ## Releases
 
-Pushing a `v*` tag, or running `main-ci.yml` manually with
-`create_release`, triggers:
+1. In a PR, set the new version in `Cargo.toml` and `cargo-psp/Cargo.toml`,
+   refresh both lockfiles, add a `## [x.y.z]` section to `CHANGELOG.md`, and
+   update the version pins in `README.md`.
+2. After merging, tag the merge commit and push the tag:
+   `git tag vx.y.z && git push origin vx.y.z`.
 
-1. full CI,
-2. a containerized release build of `cargo-psp`, `prxgen`, `pack-pbp`,
-   `mksfo`, and `prxmin`, named `<bin>-linux-<arch>`. `<arch>` is the
-   runner's `uname -m`, so releases only contain the runner's architecture
-   (the `v1.0.0` assets are `linux-aarch64`),
-3. a GitHub Release with those binaries and an auto-generated changelog.
+Pushing a `v*` tag (or running `main-ci.yml` manually with `create_release`)
+triggers:
+
+1. full CI. For tags, it first checks that the tag matches both crate versions
+   and has a changelog section (`ci/check-release-version.sh`),
+2. `build-tools.yml`, which packages `cargo-psp`, `prxgen`, `pack-pbp`, `mksfo`,
+   and `prxmin` as `rust-psp-tools-<os>-<arch>` archives for Linux and macOS
+   (x86_64, aarch64) and Windows (x86_64). PRs run the same build,
+3. a GitHub Release with those archives. Its notes combine the `CHANGELOG.md`
+   section, install instructions, and the list of merged PRs.
 
 ## Docker images
 

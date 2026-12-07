@@ -9,7 +9,7 @@
 #   fmt        Format check (cargo-psp + psp workspace)
 #   clippy     Clippy lint (cargo-psp, host target)
 #   test       Unit tests (cargo-psp, host target)
-#   build      Build cargo-psp release + CI test EBOOT
+#   build      Build cargo-psp release, all examples + CI test EBOOT
 #   deny       License / advisory checks (cargo-deny)
 #   psp-test   Run test EBOOT in PPSSPPHeadless
 #   full       All of the above
@@ -78,6 +78,10 @@ stage_build() {
     ci_cargo build --manifest-path cargo-psp/Cargo.toml --release \
         || fail "cargo-psp build"
 
+    $COMPOSE run --rm rust-ci \
+        bash -c 'export PATH="/app/cargo-psp/target/release:$PATH" && bash ci/build-examples.sh' \
+        || fail "examples build"
+
     $COMPOSE run --rm -w /app/ci/tests rust-ci \
         bash -c 'export PATH="/app/cargo-psp/target/release:$PATH" && cargo +nightly psp' \
         || fail "CI test EBOOT build"
@@ -112,7 +116,7 @@ usage() {
     echo "  fmt        Format check (cargo-psp + psp workspace)"
     echo "  clippy     Clippy lint (cargo-psp, host target)"
     echo "  test       Unit tests (cargo-psp, host target)"
-    echo "  build      Build cargo-psp release + CI test EBOOT"
+    echo "  build      Build cargo-psp release, all examples + CI test EBOOT"
     echo "  deny       License / advisory checks"
     echo "  psp-test   Run test EBOOT in PPSSPPHeadless"
     echo "  full       All of the above"

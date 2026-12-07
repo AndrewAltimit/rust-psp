@@ -130,8 +130,8 @@ Not published on crates.io (the `psp`/`cargo-psp` names there are upstream's). U
 
 ## CI/CD
 
-Two GitHub Actions workflows:
-- **`main-ci.yml`**: Push to main + `v*` tags — full CI (fmt, clippy, test, build incl. `examples/kernel-mode` + `ci/tests`, deny, emulator test), release binaries + GitHub Release on tags/manual trigger, and GitHub Pages deploy of `site/` on main
+Two GitHub Actions workflows, which both call `build-tools.yml` (host tools for Linux, macOS, and Windows):
+- **`main-ci.yml`**: Push to main + `v*` tags — full CI (fmt, clippy, test, build incl. all examples + `ci/tests`, deny, emulator test), release binaries + GitHub Release on tags/manual trigger, and GitHub Pages deploy of `site/` on main
 - **`pr-validation.yml`**: PRs — full CI plus AI code reviews (Gemini), agent auto-fix (max 5 iterations)
 
 `ci/run-ci.sh <stage|full>` runs the same stages locally. Details: `docs/maintainers.md`.

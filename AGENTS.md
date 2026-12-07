@@ -139,7 +139,8 @@ Not published on crates.io (the `psp`/`cargo-psp` names there are upstream's). U
 | Workflow | Trigger | Purpose |
 |----------|---------|---------|
 | `main-ci.yml` | Push to main + `v*` tags + manual | Full CI, release binaries + GitHub Release (tags/manual), GitHub Pages deploy of `site/` (main) |
-| `pr-validation.yml` | Pull requests | Full CI + Gemini AI review + agent auto-fix (Codex disabled) |
+| `build-tools.yml` | Called by the other two | Host tools for Linux, macOS, and Windows (GitHub-hosted runners) |
+| `pr-validation.yml` | Pull requests | Full CI + host tool builds + Gemini AI review + agent auto-fix (Codex disabled) |
 
 `ci/run-ci.sh <stage|full>` runs the same stages locally. Full details: `docs/maintainers.md`.
 
@@ -152,7 +153,7 @@ All stages run inside the `rust-ci` Docker container (`docker compose --profile 
 1. **Format check** -- `cargo fmt --check` (stable for cargo-psp, nightly for psp workspace)
 2. **Clippy** -- `cargo clippy -D warnings` (cargo-psp, host target)
 3. **Unit tests** -- `cargo test` (cargo-psp)
-4. **Build** -- release build of cargo-psp, then `cargo psp` for `examples/kernel-mode` (kernel feature check) and `ci/tests` (test EBOOT)
+4. **Build** -- release build of cargo-psp, then `cargo psp` for every example (`ci/build-examples.sh`) and `ci/tests` (test EBOOT)
 5. **cargo-deny** -- license and advisory checks for both workspaces
 6. **PSP emulator test** -- run test EBOOT in PPSSPPHeadless (Docker)
 
