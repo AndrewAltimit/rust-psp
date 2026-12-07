@@ -3,6 +3,16 @@
 Notable changes to the `psp` crate and the `cargo-psp` tools. Each section is
 copied into the matching [GitHub release](https://github.com/AndrewAltimit/rust-psp/releases).
 
+## [1.1.1]
+
+### Fixed
+
+- `sceGumPushMatrix` saved the matrix one slot above where `sceGumPopMatrix`
+  reads it, so a pop did not restore what the push saved, and the first draw
+  after a push overwrote the saved copy. Code whose first drawing call was a
+  push lost every mesh after the first pop. Ported from upstream
+  overdrivenpotato/rust-psp@34f233c, with regression tests in `ci/tests`.
+
 ## [1.1.0]
 
 ### Upgrading from 1.0.0
