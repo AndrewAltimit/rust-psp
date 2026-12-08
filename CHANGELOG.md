@@ -12,6 +12,9 @@ copied into the matching [GitHub release](https://github.com/AndrewAltimit/rust-
   after a push overwrote the saved copy. Code whose first drawing call was a
   push lost every mesh after the first pop. Ported from upstream
   overdrivenpotato/rust-psp@34f233c, with regression tests in `ci/tests`.
+- `sceGuCheckList` returned the display list size in 32-bit words. It now returns
+  bytes, like `sceGuFinish`. Ported from upstream overdrivenpotato/rust-psp@95583f1.
+  If you multiplied the result by 4 to get bytes, remove that.
 
 ## [1.1.0]
 

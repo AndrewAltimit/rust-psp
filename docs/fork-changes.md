@@ -78,3 +78,35 @@ differences. For specifics, see git history.
 | [#156](https://github.com/overdrivenpotato/rust-psp/issues/156) | Excessive nightly features | Stabilized features removed |
 | [#75](https://github.com/overdrivenpotato/rust-psp/issues/75) | memcpy/memset improvements | Kept manual loops and documented the recursion footgun |
 | [#165](https://github.com/overdrivenpotato/rust-psp/issues/165) | Panic/exception support | Hardened malloc/free shims |
+
+## Tracking upstream
+
+The fork point is upstream
+[`e83585c`](https://github.com/overdrivenpotato/rust-psp/commit/e83585c3e78b7d6209b8b5790c837d13ef71355a)
+(2025-08-22). A history-only merge commit, `b0d69e3`, records it as an ancestor
+of this repo, so git can see the shared history. Never squash or rebase that
+commit away: doing so drops its upstream parent and loses the fork point.
+
+```bash
+git remote add upstream https://github.com/overdrivenpotato/rust-psp.git
+git fetch upstream
+git log --oneline <last reviewed>..upstream/master   # what to review next
+```
+
+**Last reviewed upstream commit:**
+[`0aeb0b5`](https://github.com/overdrivenpotato/rust-psp/commit/0aeb0b5) (2026-10-30).
+After reviewing newer commits, update this line and the table below.
+
+| Upstream commit | Change | Status here |
+|-----------------|--------|-------------|
+| `34f233c` | `sceGumPushMatrix` stores into the wrong slot | Ported in 1.1.1, with regression tests |
+| `13d5bf3` | `i5` bridge for `sceKernelStartModule` | Already fixed independently |
+| `6098b80` | Create the gum VFPU context on first use | Already fixed independently (`get_context`) |
+| `95583f1` | `ptr::sub` misuse in `sceGuCheckList` | Ported in 1.1.1 (an earlier fix here returned words, not bytes) |
+| `b804e0e` | `catch_unwind` intrinsic returns `bool` | Pending: needed at the next nightly bump |
+| `998cd52` | `PanicPayload` moved to `alloc::panicking` | Pending: needed at the next nightly bump |
+| `5c80019` | `truncf32`/`sqrtf32` intrinsics removed | Pending: needed at the next nightly bump |
+| `ef6c41f` | `libunwind` archives rebuilt with LLVM 23 | Pending: needed at the next nightly bump |
+| `1c11e13`, `0aeb0b5` | Nightly pin, intra-doc links | Not applicable (separate pin and docs) |
+| `047b3df`, `a8ee353`, `a8be764`, `0736206`, `61535e9` | Dependency, version, and lockfile bumps | Not applicable |
+| `8cfe685`, `195075a`, `1ed55f8`, `8f12e32`, `a2e5758` | Upstream CI | Not applicable |

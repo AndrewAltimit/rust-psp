@@ -1795,11 +1795,11 @@ pub unsafe extern "C" fn sceGuCallMode(mode: i32) {
 ///
 /// # Return Value
 ///
-/// The size of the current display list
+/// The size of the current display list in bytes
 #[allow(non_snake_case)]
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn sceGuCheckList() -> i32 {
-    (*LIST).current.offset_from((*LIST).start) as i32
+    (*LIST).current.byte_offset_from((*LIST).start) as i32
 }
 
 /// Send a list to the GE directly
