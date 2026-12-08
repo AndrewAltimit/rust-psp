@@ -514,6 +514,7 @@ main:focus { outline: none; }
 .module .tag { font-size: .66rem; padding: 0 6px; }
 .module-group[data-group="kernel"] { border-color: color-mix(in srgb, var(--kernel) 35%, var(--border)); }
 .module-group[data-group="kernel"] h3 { background: var(--kernel-soft); color: var(--kernel); }
+.module-group[data-group="kernel"] h3 .tag-kernel { background: var(--surface); }
 @media (max-width: 520px) {
   .module { grid-template-columns: 1fr; }
 }
