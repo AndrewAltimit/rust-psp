@@ -284,18 +284,4 @@
   });
   if (search) search.addEventListener('input', applyModuleFilter);
   if (groups.length) applyModuleFilter();
-
-  /* ---------- Example filter ---------- */
-  var exChips = Array.prototype.slice.call(document.querySelectorAll('[data-ex-filter]'));
-  var examples = Array.prototype.slice.call(document.querySelectorAll('#example-list .example'));
-  exChips.forEach(function (chip) {
-    chip.addEventListener('click', function () {
-      var f = chip.getAttribute('data-ex-filter');
-      exChips.forEach(function (c) { c.setAttribute('aria-pressed', c === chip ? 'true' : 'false'); });
-      examples.forEach(function (ex) {
-        var cats = (ex.getAttribute('data-cat') || '').split(/\s+/);
-        ex.hidden = f !== 'all' && cats.indexOf(f) === -1;
-      });
-    });
-  });
 })();

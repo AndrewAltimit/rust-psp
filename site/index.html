@@ -42,13 +42,13 @@
 
     <nav class="primary-nav" id="primary-nav" aria-label="Primary">
       <ul>
+        <li><a href="#projects">Showcase</a></li>
         <li><a href="#start">Get started</a></li>
         <li><a href="#modules">Modules</a></li>
         <li><a href="#examples">Examples</a></li>
         <li><a href="#kernel">Kernel</a></li>
         <li><a href="#std">std</a></li>
         <li><a href="#toolchain">Toolchain</a></li>
-        <li><a href="#projects">Projects</a></li>
       </ul>
     </nav>
 
@@ -131,8 +131,73 @@
   </div>
 </section>
 
+<!-- ================= Showcase ================= -->
+<section class="section" id="projects" aria-labelledby="projects-title">
+  <div class="container">
+    <header class="section-head">
+      <p class="eyebrow">Showcase</p>
+      <h2 id="projects-title">Built with rust-psp</h2>
+      <p class="section-lede">Games and software running on the PSP with this SDK.</p>
+    </header>
+
+    <ul class="showcase">
+      <li class="shot shot-lg">
+        <a href="https://github.com/Danyele360/sky-hopper-psp">
+          <div class="shot-media"><img src="img/projects/sky-hopper.webp" alt="Sky Hopper PSP gameplay: a robot hopping between floating islands collecting coins" width="480" height="272" loading="lazy" decoding="async"></div>
+          <div class="shot-body">
+            <h3>Sky Hopper PSP</h3>
+            <p>An endless platformer with upgrades and missions, by Danyele360.</p>
+            <span class="shot-meta">game · open source</span>
+          </div>
+        </a>
+      </li>
+      <li class="shot shot-lg">
+        <a href="https://qdmware.itch.io/panda-push-haven">
+          <div class="shot-media"><img src="img/projects/panda-push-haven.webp" alt="Panda Push Haven gameplay: a panda pushing sleeping pandas onto purple tiles in a stone-walled puzzle" width="480" height="272" loading="lazy" decoding="async"></div>
+          <div class="shot-body">
+            <h3>Panda Push Haven</h3>
+            <p>A calm Sokoban game with 200 puzzles, by qdmware.</p>
+            <span class="shot-meta">game · itch.io</span>
+          </div>
+        </a>
+      </li>
+      <li class="shot">
+        <a href="https://github.com/AndrewAltimit/oasis-os">
+          <div class="shot-media"><img src="img/projects/oasis-os.webp" alt="OASIS_OS desktop shell with app icons, tabs and a media bar" width="480" height="272" loading="lazy" decoding="async"></div>
+          <div class="shot-body">
+            <h3>OASIS_OS</h3>
+            <p>An embeddable OS framework with a skinnable shell, scene-graph UI and plugins. Its PSP backend exercises most of the SDK.</p>
+            <span class="shot-meta">std · kernel · open source</span>
+          </div>
+        </a>
+      </li>
+      <li class="shot">
+        <a href="https://github.com/lifeqsoll/rustcraft-psp">
+          <div class="shot-media shot-placeholder" aria-hidden="true"><span>RustCraft</span></div>
+          <div class="shot-body">
+            <h3>RustCraft PSP</h3>
+            <p>A voxel engine modeled on Minecraft 1.5.2, by lifeqsoll.</p>
+            <span class="shot-meta">early WIP · open source</span>
+          </div>
+        </a>
+      </li>
+      <li class="shot">
+        <a href="https://www.reddit.com/r/PSP/comments/1y5g1gf/most_wanted_psp_port_wip/">
+          <div class="shot-media"><img src="img/projects/nfs-most-wanted.webp" alt="Most Wanted PSP port in-game: a car racing through a neon-lit city street with the race HUD and debug overlay" width="480" height="272" loading="lazy" decoding="async"></div>
+          <div class="shot-body">
+            <h3>NFS: Most Wanted port</h3>
+            <p>An unofficial fan port of Need for Speed: Most Wanted in pure Rust.</p>
+            <span class="shot-meta">WIP · Reddit</span>
+          </div>
+        </a>
+      </li>
+    </ul>
+    <p class="note">Independent projects are not affiliated with rust-psp. Screenshots are from each project's own page.</p>
+  </div>
+</section>
+
 <!-- ================= Features ================= -->
-<section class="section" id="features" aria-labelledby="features-title">
+<section class="section section-alt" id="features" aria-labelledby="features-title">
   <div class="container">
     <header class="section-head">
       <p class="eyebrow">Why rust-psp</p>
@@ -170,7 +235,7 @@
 </section>
 
 <!-- ================= Get started ================= -->
-<section class="section section-alt" id="start" aria-labelledby="start-title">
+<section class="section" id="start" aria-labelledby="start-title">
   <div class="container">
     <header class="section-head">
       <p class="eyebrow">Get started</p>
@@ -292,12 +357,12 @@ fn psp_main() {
 </section>
 
 <!-- ================= Modules ================= -->
-<section class="section" id="modules" aria-labelledby="modules-title">
+<section class="section section-alt" id="modules" aria-labelledby="modules-title">
   <div class="container">
     <header class="section-head">
       <p class="eyebrow">API overview</p>
       <h2 id="modules-title">High-level modules</h2>
-      <p class="section-lede">Safe, idiomatic wrappers live at the top of the crate. Everything they wrap is also available unwrapped in <code>psp::sys</code>.</p>
+      <p class="section-lede">Safe, idiomatic wrappers live at the top of the crate as <code>psp::&lt;module&gt;</code>. Everything they wrap is also available unwrapped in <code>psp::sys</code>.</p>
     </header>
 
     <div class="filter-bar">
@@ -418,66 +483,86 @@ fn psp_main() {
 </section>
 
 <!-- ================= Examples ================= -->
-<section class="section section-alt" id="examples" aria-labelledby="examples-title">
+<section class="section" id="examples" aria-labelledby="examples-title">
   <div class="container">
     <header class="section-head">
       <p class="eyebrow">Examples</p>
       <h2 id="examples-title">30 runnable examples</h2>
-      <p class="section-lede">Each is its own crate under <code>examples/</code>. Build one with <code>cd examples/&lt;name&gt; &amp;&amp; cargo +nightly-2026-04-13 psp --release</code> (the nightly CI pins).</p>
+      <p class="section-lede">Each is its own crate under <a href="https://github.com/AndrewAltimit/rust-psp/tree/main/examples"><code>examples/</code></a>. Build one with <code>cd examples/&lt;name&gt; &amp;&amp; cargo +nightly-2026-04-13 psp --release</code> (the nightly CI pins).</p>
     </header>
 
-    <div class="chips chips-examples" role="group" aria-label="Example category">
-      <button type="button" class="chip" data-ex-filter="all" aria-pressed="true">All</button>
-      <button type="button" class="chip" data-ex-filter="basics" aria-pressed="false">Basics</button>
-      <button type="button" class="chip" data-ex-filter="graphics" aria-pressed="false">Graphics</button>
-      <button type="button" class="chip" data-ex-filter="ui" aria-pressed="false">Audio, input &amp; UI</button>
-      <button type="button" class="chip" data-ex-filter="concurrency" aria-pressed="false">Threads &amp; VFPU</button>
-      <button type="button" class="chip" data-ex-filter="net" aria-pressed="false">Networking</button>
-      <button type="button" class="chip" data-ex-filter="modes" aria-pressed="false">Kernel &amp; std</button>
+    <div class="ex-groups">
+      <section class="ex-group" aria-labelledby="ex-basics">
+        <h3 id="ex-basics">Basics</h3>
+        <ul class="ex-list">
+          <li><a href="https://github.com/AndrewAltimit/rust-psp/tree/main/examples/hello-world">hello-world</a> <span>Exit callback and debug print</span></li>
+          <li><a href="https://github.com/AndrewAltimit/rust-psp/tree/main/examples/clock-speed">clock-speed</a> <span>Raise the clocks to 333/166&nbsp;MHz</span></li>
+          <li><a href="https://github.com/AndrewAltimit/rust-psp/tree/main/examples/time">time</a> <span>Wall-clock time from <code>DateTime::now()</code></span></li>
+          <li><a href="https://github.com/AndrewAltimit/rust-psp/tree/main/examples/file-io">file-io</a> <span>Write and read back a file on <code>host0:/</code></span></li>
+          <li><a href="https://github.com/AndrewAltimit/rust-psp/tree/main/examples/config-save">config-save</a> <span>Typed settings saved and reloaded</span></li>
+          <li><a href="https://github.com/AndrewAltimit/rust-psp/tree/main/examples/rtc-sysinfo">rtc-sysinfo</a> <span>Language, timezone, RTC tick math, RFC&nbsp;3339</span></li>
+          <li><a href="https://github.com/AndrewAltimit/rust-psp/tree/main/examples/wlan">wlan</a> <span>WLAN switch state and MAC address</span></li>
+        </ul>
+      </section>
+
+      <section class="ex-group" aria-labelledby="ex-graphics">
+        <h3 id="ex-graphics">Graphics</h3>
+        <ul class="ex-list">
+          <li><a href="https://github.com/AndrewAltimit/rust-psp/tree/main/examples/rainbow">rainbow</a> <span>Direct VRAM writes through a colour wheel</span></li>
+          <li><a href="https://github.com/AndrewAltimit/rust-psp/tree/main/examples/gu-background">gu-background</a> <span>Minimal GU clear loop</span></li>
+          <li><a href="https://github.com/AndrewAltimit/rust-psp/tree/main/examples/gu-debug-print">gu-debug-print</a> <span>Text with <code>sceGuDebugPrint</code></span></li>
+          <li><a href="https://github.com/AndrewAltimit/rust-psp/tree/main/examples/cube">cube</a> <span>Rotating textured cube with <code>sceGum</code></span></li>
+          <li><a href="https://github.com/AndrewAltimit/rust-psp/tree/main/examples/screenshot">screenshot</a> <span>Framebuffer saved as a BMP</span></li>
+          <li><a href="https://github.com/AndrewAltimit/rust-psp/tree/main/examples/system-font">system-font</a> <span>Built-in PGF fonts via <code>FontRenderer</code></span></li>
+          <li><a href="https://github.com/AndrewAltimit/rust-psp/tree/main/examples/fontdue-scrolltext">fontdue-scrolltext</a> <span>TTF sine scroller with fontdue</span></li>
+          <li><a href="https://github.com/AndrewAltimit/rust-psp/tree/main/examples/embedded-graphics">embedded-graphics</a> <span>Ferris and shapes via embedded-graphics</span></li>
+          <li><a href="https://github.com/AndrewAltimit/rust-psp/tree/main/examples/ratatui">ratatui</a> <span>Terminal UI on the framebuffer</span></li>
+          <li><a href="https://github.com/AndrewAltimit/rust-psp/tree/main/examples/paint-mode">paint-mode</a> <span>Analog-stick drawing toy</span></li>
+        </ul>
+      </section>
+
+      <section class="ex-group" aria-labelledby="ex-ui">
+        <h3 id="ex-ui">Audio, input &amp; UI</h3>
+        <ul class="ex-list">
+          <li><a href="https://github.com/AndrewAltimit/rust-psp/tree/main/examples/audio-tone">audio-tone</a> <span>440&nbsp;Hz sine on a PCM channel</span></li>
+          <li><a href="https://github.com/AndrewAltimit/rust-psp/tree/main/examples/input-analog">input-analog</a> <span>Button edges and analog deadzones</span></li>
+          <li><a href="https://github.com/AndrewAltimit/rust-psp/tree/main/examples/osk-input">osk-input</a> <span>System on-screen keyboard</span></li>
+          <li><a href="https://github.com/AndrewAltimit/rust-psp/tree/main/examples/msg-dialog">msg-dialog</a> <span>System message dialog</span></li>
+          <li><a href="https://github.com/AndrewAltimit/rust-psp/tree/main/examples/savedata">savedata</a> <span>Save and load via the system dialog</span></li>
+        </ul>
+      </section>
+
+      <section class="ex-group" aria-labelledby="ex-threads">
+        <h3 id="ex-threads">Threads &amp; VFPU</h3>
+        <ul class="ex-list">
+          <li><a href="https://github.com/AndrewAltimit/rust-psp/tree/main/examples/thread-sync">thread-sync</a> <span>Threads sharing a <code>SpinMutex</code></span></li>
+          <li><a href="https://github.com/AndrewAltimit/rust-psp/tree/main/examples/timer-alarm">timer-alarm</a> <span>One-shot alarm and a virtual timer</span></li>
+          <li><a href="https://github.com/AndrewAltimit/rust-psp/tree/main/examples/vfpu-addition">vfpu-addition</a> <span>Inline VFPU assembly with <code>vfpu_asm!</code></span></li>
+          <li><a href="https://github.com/AndrewAltimit/rust-psp/tree/main/examples/vfpu-context-switching">vfpu-context-switching</a> <span>Save and restore VFPU registers</span></li>
+        </ul>
+      </section>
+
+      <section class="ex-group" aria-labelledby="ex-net">
+        <h3 id="ex-net">Networking</h3>
+        <ul class="ex-list">
+          <li><a href="https://github.com/AndrewAltimit/rust-psp/tree/main/examples/net-http">net-http</a> <span>Wi-Fi, DNS and a GET over <code>TcpStream</code> <em class="hw">real hardware</em></span></li>
+          <li><a href="https://github.com/AndrewAltimit/rust-psp/tree/main/examples/http-client">http-client</a> <span>The same GET with <code>HttpClient</code> <em class="hw">real hardware</em></span></li>
+        </ul>
+      </section>
+
+      <section class="ex-group" aria-labelledby="ex-modes">
+        <h3 id="ex-modes">Kernel &amp; std</h3>
+        <ul class="ex-list">
+          <li><a href="https://github.com/AndrewAltimit/rust-psp/tree/main/examples/kernel-mode">kernel-mode</a> <span>ME clock, NAND geometry, GPIO <em class="hw">CFW</em></span></li>
+          <li><a href="https://github.com/AndrewAltimit/rust-psp/tree/main/examples/rust-std-hello-world">rust-std-hello-world</a> <span><code>String</code>, <code>Vec</code> and <code>format!</code> from std</span></li>
+        </ul>
+      </section>
     </div>
-
-    <ul class="example-grid" id="example-list">
-      <li class="example" data-cat="basics"><a href="https://github.com/AndrewAltimit/rust-psp/tree/main/examples/hello-world"><h3>hello-world</h3><p>The minimal module: registers the Home-button exit callback and prints with <code>dprint!</code>.</p><span class="ex-meta">callback · debug print</span></a></li>
-      <li class="example" data-cat="basics"><a href="https://github.com/AndrewAltimit/rust-psp/tree/main/examples/clock-speed"><h3>clock-speed</h3><p>Reads the CPU/bus clock, then raises it to 333/166&nbsp;MHz.</p><span class="ex-meta">power</span></a></li>
-      <li class="example" data-cat="basics"><a href="https://github.com/AndrewAltimit/rust-psp/tree/main/examples/time"><h3>time</h3><p>Prints the current wall-clock time from <code>DateTime::now()</code>.</p><span class="ex-meta">time</span></a></li>
-      <li class="example" data-cat="basics"><a href="https://github.com/AndrewAltimit/rust-psp/tree/main/examples/file-io"><h3>file-io</h3><p>Writes a file to <code>host0:/</code> and reads it back.</p><span class="ex-meta">io</span></a></li>
-      <li class="example" data-cat="basics"><a href="https://github.com/AndrewAltimit/rust-psp/tree/main/examples/config-save"><h3>config-save</h3><p>Saves bool, integer, float and string settings, then loads them back.</p><span class="ex-meta">config</span></a></li>
-      <li class="example" data-cat="basics"><a href="https://github.com/AndrewAltimit/rust-psp/tree/main/examples/rtc-sysinfo"><h3>rtc-sysinfo</h3><p>Reads system language, nickname and timezone; tick arithmetic, leap years and RFC 3339.</p><span class="ex-meta">rtc · system_param</span></a></li>
-      <li class="example" data-cat="basics"><a href="https://github.com/AndrewAltimit/rust-psp/tree/main/examples/wlan"><h3>wlan</h3><p>Shows WLAN switch state and the MAC address. Not a networking demo.</p><span class="ex-meta">wlan</span></a></li>
-
-      <li class="example" data-cat="graphics"><a href="https://github.com/AndrewAltimit/rust-psp/tree/main/examples/rainbow"><h3>rainbow</h3><p>Writes straight to VRAM, cycling the screen through a colour wheel.</p><span class="ex-meta">sys · display</span></a></li>
-      <li class="example" data-cat="graphics"><a href="https://github.com/AndrewAltimit/rust-psp/tree/main/examples/gu-background"><h3>gu-background</h3><p>Minimal GU setup that clears the colour and depth buffers each frame.</p><span class="ex-meta">sceGu · vram_alloc</span></a></li>
-      <li class="example" data-cat="graphics"><a href="https://github.com/AndrewAltimit/rust-psp/tree/main/examples/gu-debug-print"><h3>gu-debug-print</h3><p>Draws red “Hello World” text with <code>sceGuDebugPrint</code>.</p><span class="ex-meta">sceGu</span></a></li>
-      <li class="example" data-cat="graphics"><a href="https://github.com/AndrewAltimit/rust-psp/tree/main/examples/cube"><h3>cube</h3><p>A rotating textured 3D cube using the GU and the <code>sceGum</code> matrix stack.</p><span class="ex-meta">sceGu · sceGum</span></a></li>
-      <li class="example" data-cat="graphics"><a href="https://github.com/AndrewAltimit/rust-psp/tree/main/examples/screenshot"><h3>screenshot</h3><p>Captures the framebuffer as a BMP and saves it to <code>host0:/screenshot.bmp</code>.</p><span class="ex-meta">screenshot_bmp</span></a></li>
-      <li class="example" data-cat="graphics"><a href="https://github.com/AndrewAltimit/rust-psp/tree/main/examples/system-font"><h3>system-font</h3><p>Renders text with the PSP's built-in fonts through <code>FontRenderer</code>.</p><span class="ex-meta">font</span></a></li>
-      <li class="example" data-cat="graphics"><a href="https://github.com/AndrewAltimit/rust-psp/tree/main/examples/fontdue-scrolltext"><h3>fontdue-scrolltext</h3><p>Rasterises a TTF with <code>fontdue</code> into a VRAM texture and animates it as a sine scroller.</p><span class="ex-meta">fontdue · sprites</span></a></li>
-      <li class="example" data-cat="graphics"><a href="https://github.com/AndrewAltimit/rust-psp/tree/main/examples/embedded-graphics"><h3>embedded-graphics</h3><p>Draws Ferris from a BMP plus outlined shapes via embedded-graphics.</p><span class="ex-meta">feature: embedded-graphics</span></a></li>
-      <li class="example" data-cat="graphics"><a href="https://github.com/AndrewAltimit/rust-psp/tree/main/examples/ratatui"><h3>ratatui</h3><p>A ratatui terminal UI rendered to the framebuffer through the mousefood backend.</p><span class="ex-meta">ratatui · embedded-graphics</span></a></li>
-      <li class="example" data-cat="graphics ui"><a href="https://github.com/AndrewAltimit/rust-psp/tree/main/examples/paint-mode"><h3>paint-mode</h3><p>A drawing toy: the analog stick moves the brush, face buttons pick shapes, L/R resize.</p><span class="ex-meta">ctrl · embedded-graphics</span></a></li>
-
-      <li class="example" data-cat="ui"><a href="https://github.com/AndrewAltimit/rust-psp/tree/main/examples/audio-tone"><h3>audio-tone</h3><p>Reserves a PCM channel and plays a 440&nbsp;Hz sine tone for three seconds.</p><span class="ex-meta">audio</span></a></li>
-      <li class="example" data-cat="ui"><a href="https://github.com/AndrewAltimit/rust-psp/tree/main/examples/input-analog"><h3>input-analog</h3><p>Button press detection and normalised analog stick values with a deadzone.</p><span class="ex-meta">input</span></a></li>
-      <li class="example" data-cat="ui"><a href="https://github.com/AndrewAltimit/rust-psp/tree/main/examples/osk-input"><h3>osk-input</h3><p>Text entry through the system keyboard, via the helper and the builder.</p><span class="ex-meta">osk</span></a></li>
-      <li class="example" data-cat="ui"><a href="https://github.com/AndrewAltimit/rust-psp/tree/main/examples/msg-dialog"><h3>msg-dialog</h3><p>Shows a system message dialog and prints the result.</p><span class="ex-meta">dialog</span></a></li>
-      <li class="example" data-cat="ui"><a href="https://github.com/AndrewAltimit/rust-psp/tree/main/examples/savedata"><h3>savedata</h3><p>Saves and loads game data through the system savedata dialog.</p><span class="ex-meta">savedata</span></a></li>
-
-      <li class="example" data-cat="concurrency"><a href="https://github.com/AndrewAltimit/rust-psp/tree/main/examples/thread-sync"><h3>thread-sync</h3><p>Spawns threads that share a <code>SpinMutex</code> counter, then joins them.</p><span class="ex-meta">thread · sync</span></a></li>
-      <li class="example" data-cat="concurrency"><a href="https://github.com/AndrewAltimit/rust-psp/tree/main/examples/timer-alarm"><h3>timer-alarm</h3><p>A one-shot alarm after two seconds, and a virtual timer measuring elapsed time.</p><span class="ex-meta">timer</span></a></li>
-      <li class="example" data-cat="concurrency"><a href="https://github.com/AndrewAltimit/rust-psp/tree/main/examples/vfpu-addition"><h3>vfpu-addition</h3><p>Adds two integers with VFPU inline assembly via <code>vfpu_asm!</code>.</p><span class="ex-meta">vfpu</span></a></li>
-      <li class="example" data-cat="concurrency"><a href="https://github.com/AndrewAltimit/rust-psp/tree/main/examples/vfpu-context-switching"><h3>vfpu-context-switching</h3><p>Saves and restores VFPU matrix registers with <code>vfpu_context::Context</code>.</p><span class="ex-meta">vfpu</span></a></li>
-
-      <li class="example" data-cat="net"><a href="https://github.com/AndrewAltimit/rust-psp/tree/main/examples/net-http"><h3>net-http</h3><p>Joins Wi-Fi, resolves DNS and sends an HTTP GET over a raw <code>TcpStream</code>.</p><span class="ex-meta">net · <span class="hw">real hardware</span></span></a></li>
-      <li class="example" data-cat="net"><a href="https://github.com/AndrewAltimit/rust-psp/tree/main/examples/http-client"><h3>http-client</h3><p>The same GET, using the high-level <code>HttpClient</code>.</p><span class="ex-meta">http · <span class="hw">real hardware</span></span></a></li>
-
-      <li class="example" data-cat="modes"><a href="https://github.com/AndrewAltimit/rust-psp/tree/main/examples/kernel-mode"><h3>kernel-mode</h3><p>ME clock, volatile memory lock, NAND geometry and a GPIO register read.</p><span class="ex-meta">feature: kernel · <span class="hw">CFW</span></span></a></li>
-      <li class="example" data-cat="modes"><a href="https://github.com/AndrewAltimit/rust-psp/tree/main/examples/rust-std-hello-world"><h3>rust-std-hello-world</h3><p><code>String</code>, <code>Vec</code> and <code>format!</code> from the standard library.</p><span class="ex-meta">feature: std</span></a></li>
-    </ul>
   </div>
 </section>
 
 <!-- ================= Kernel & std ================= -->
-<section class="section" id="modes" aria-label="Kernel mode and standard library">
+<section class="section section-alt" id="modes" aria-label="Kernel mode and standard library">
   <div class="container modes-grid">
     <article class="mode" id="kernel" aria-labelledby="kernel-title">
       <p class="eyebrow">Kernel mode</p>
@@ -551,7 +636,7 @@ fn psp_main() {
 </section>
 
 <!-- ================= Toolchain ================= -->
-<section class="section section-alt" id="toolchain" aria-labelledby="toolchain-title">
+<section class="section" id="toolchain" aria-labelledby="toolchain-title">
   <div class="container">
     <header class="section-head">
       <p class="eyebrow">Toolchain</p>
@@ -567,7 +652,7 @@ fn psp_main() {
           <strong>Your crate</strong>
           <span class="pipe-detail">+ <code>psp</code></span>
         </li>
-        <li class="pipe-edge"><span>cargo build<br><small>-Z build-std · mipsel-sony-psp</small></span></li>
+        <li class="pipe-edge"><span>cargo build<br><small>-Z build-std<br>mipsel-sony-psp</small></span></li>
         <li class="pipe-node">
           <span class="pipe-kind">artifact</span>
           <strong>ELF</strong>
@@ -579,7 +664,7 @@ fn psp_main() {
           <strong>PRX</strong>
           <span class="pipe-detail">relocatable module</span>
         </li>
-        <li class="pipe-edge"><span>pack-pbp<br><small>+ PARAM.SFO from mksfo</small></span></li>
+        <li class="pipe-edge"><span>pack-pbp<br><small>+ PARAM.SFO<br>from mksfo</small></span></li>
         <li class="pipe-node pipe-final">
           <span class="pipe-kind">output</span>
           <strong>EBOOT.PBP</strong>
@@ -611,26 +696,6 @@ disc_id = "ABCD-12345"
 disc_version = "1.00"</code></pre>
       </div>
     </div>
-  </div>
-</section>
-
-<!-- ================= Projects ================= -->
-<section class="section" id="projects" aria-labelledby="projects-title">
-  <div class="container">
-    <header class="section-head">
-      <p class="eyebrow">Projects</p>
-      <h2 id="projects-title">Built with rust-psp</h2>
-      <p class="section-lede">Games and software that use this SDK.</p>
-    </header>
-
-    <ul class="example-grid">
-      <li class="example"><a href="https://github.com/AndrewAltimit/oasis-os"><h3>OASIS_OS</h3><p>An embeddable OS framework with a skinnable shell, scene-graph UI and plugins. Its PSP backend exercises most of the SDK.</p><span class="ex-meta">std · kernel · open source</span></a></li>
-      <li class="example"><a href="https://qdmware.itch.io/panda-push-haven"><h3>Panda Push Haven</h3><p>A calm Sokoban game with 200 puzzles, by qdmware.</p><span class="ex-meta">game · itch.io</span></a></li>
-      <li class="example"><a href="https://github.com/Danyele360/sky-hopper-psp"><h3>Sky Hopper PSP</h3><p>An endless platformer with upgrades and missions, by Danyele360.</p><span class="ex-meta">game · open source</span></a></li>
-      <li class="example"><a href="https://github.com/lifeqsoll/rustcraft-psp"><h3>RustCraft PSP</h3><p>A voxel engine modeled on Minecraft 1.5.2, by lifeqsoll.</p><span class="ex-meta">early WIP · open source</span></a></li>
-      <li class="example"><a href="https://www.reddit.com/r/PSP/comments/1y5g1gf/most_wanted_psp_port_wip/"><h3>NFS: Most Wanted port</h3><p>An unofficial fan port of Need for Speed: Most Wanted in pure Rust.</p><span class="ex-meta">WIP · Reddit</span></a></li>
-    </ul>
-    <p class="note">Independent projects are not affiliated with rust-psp.</p>
   </div>
 </section>
 
