@@ -695,7 +695,7 @@ td:first-child { white-space: nowrap; color: var(--text); }
   border: 5px solid transparent; border-left: 7px solid var(--border-strong); border-right: 0;
 }
 .pipe-edge span { font-family: var(--font-mono); font-size: .8rem; color: var(--text); line-height: 1.35; }
-.pipe-edge small { font-size: .7rem; color: var(--muted); white-space: nowrap; }
+.pipe-edge small { display: inline-block; margin-top: 2px; font-size: .7rem; line-height: 1.3; color: var(--muted); }
 @media (max-width: 960px) {
   .pipe { grid-template-columns: 1fr; justify-items: start; }
   .pipe-node { width: 100%; max-width: 360px; }
