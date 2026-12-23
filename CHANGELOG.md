@@ -10,6 +10,8 @@ copied into the matching [GitHub release](https://github.com/AndrewAltimit/rust-
 - `std::sync::Mutex` did not lock. The lightweight mutex lock, try-lock, unlock and
   status calls were imported from `ThreadManForUser`, but `Kernel_Library` exports
   them, so the imports never resolved. Regression tests are in `ci/tests`.
+- `std::sync::Mutex::lock` ends the program when the firmware refuses the lock, for
+  example because the thread already holds it. It used to return as if locked.
 - `sceKernelLockMutexCB` is now `sceKernelLockLwMutexCB`, its real name, and takes the
   `timeout` argument it was missing. The old binding never resolved either.
 
