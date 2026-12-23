@@ -83,7 +83,9 @@ fn check_contention(test_runner: &mut TestRunner, work: *mut SceKernelLwMutexWor
 
     let waiter = thread::spawn(b"lwmutex_waiter\0", move || {
         let work = addr as *mut SceKernelLwMutexWork;
-        let locked = unsafe { sys::sceKernelLockLwMutex(work, 1, null_mut()) };
+        // Only reached if the mutex is never released: fail the check instead of hanging the suite.
+        let mut timeout_us = 1_000_000;
+        let locked = unsafe { sys::sceKernelLockLwMutex(work, 1, &mut timeout_us) };
         ACQUIRED.store(true, Ordering::SeqCst);
         unsafe { sys::sceKernelUnlockLwMutex(work, 1) };
         locked
