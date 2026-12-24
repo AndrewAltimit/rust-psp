@@ -368,6 +368,8 @@ fn patch_std_stability(lib_rs: &std::path::Path) -> Result<()> {
             lib_rs.display()
         );
     } else {
+        make_writable(lib_rs)?;
+
         fs::write(lib_rs, &patched)
             .with_context(|| format!("failed to write patched {}", lib_rs.display()))?;
         eprintln!("[NOTE]: Patched std stability attributes (removed restricted_std gate).");
@@ -441,6 +443,26 @@ fn psp_package_dir() -> Option<std::path::PathBuf> {
         .map(|dir| dir.as_std_path().to_path_buf())
 }
 
+/// Ensure a path is writable. Needed when source files come from a read-only
+/// location (e.g. Nix store), since `fs::copy` preserves permissions.
+fn make_writable(path: &std::path::Path) -> Result<()> {
+    let mut permissions = fs::metadata(path)?.permissions();
+    if permissions.readonly() {
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            permissions.set_mode(permissions.mode() | 0o200);
+        }
+        #[cfg(not(unix))]
+        {
+            permissions.set_readonly(false);
+        }
+        fs::set_permissions(path, permissions)
+            .with_context(|| format!("failed to make {} writable", path.display()))?;
+    }
+    Ok(())
+}
+
 /// Recursively copy a directory. If files exist at the destination, they are
 /// overwritten (this is used for the overlay step).
 fn copy_dir_recursive(src: &std::path::Path, dst: &std::path::Path) -> Result<()> {
@@ -459,6 +481,10 @@ fn copy_dir_recursive(src: &std::path::Path, dst: &std::path::Path) -> Result<()
         if file_type.is_dir() {
             copy_dir_recursive(&src_path, &dst_path)?;
         } else {
+            if dst_path.exists() {
+                make_writable(&dst_path)?;
+            }
+
             fs::copy(&src_path, &dst_path).with_context(|| {
                 format!(
                     "failed to copy {} -> {}",
